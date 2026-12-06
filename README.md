@@ -18,7 +18,10 @@ pnpm workspace + TypeScript monorepo tutorial with shared packages, dependency b
 
 ## 第一次动手
 
-完成下文安装后，先运行 `pnpm demo`。终端应分别打印学习计划和进度报告。然后查看 `apps/` 如何消费 `packages/` 的共享代码，改动一个共享函数后运行 `pnpm check`，观察依赖包与应用如何按顺序构建。[架构说明](docs/architecture.md)
+1. 运行 `pnpm demo`，对照两个命令行输出，确认学习计划和进度报告都出现。找到它们引用的共享包，再查看 `pnpm-workspace.yaml`。
+2. 如果只在某个应用遇到模块解析失败，从仓库根目录检查依赖是否按工作区安装，以及共享包是否先完成构建。
+
+[架构说明](docs/architecture.md)
 
 ## 运行
 
