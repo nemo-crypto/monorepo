@@ -16,6 +16,10 @@ pnpm workspace + TypeScript monorepo tutorial with shared packages, dependency b
 - [替换范围](docs/replacement.md)
 <!-- END project-discovery -->
 
+## 第一次动手
+
+完成下文安装后，先运行 `pnpm demo`。终端应分别打印学习计划和进度报告。然后查看 `apps/` 如何消费 `packages/` 的共享代码，改动一个共享函数后运行 `pnpm check`，观察依赖包与应用如何按顺序构建。[架构说明](docs/architecture.md)
+
 ## 运行
 
 使用 Node.js 24（最低 22）和 pnpm 10.32.0：
