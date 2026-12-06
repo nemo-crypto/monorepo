@@ -23,6 +23,12 @@ pnpm workspace + TypeScript monorepo tutorial with shared packages, dependency b
 
 [架构说明](docs/architecture.md)
 
+### 跟踪一个共享包如何影响两个应用
+
+先运行 `pnpm demo` 看两个命令行输出，再在架构图中找对应的应用与共享依赖。运行 `pnpm check`，对照构建和测试的顺序。
+
+能从应用输出追到包的入口，并指出共享包变动后需要验证哪些调用方。 [查看相关代码或说明](docs/architecture.md)
+
 ## 运行
 
 使用 Node.js 24（最低 22）和 pnpm 10.32.0：
