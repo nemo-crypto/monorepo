@@ -4,17 +4,28 @@ import { loadWorkspaces } from './workspaces.mjs';
 
 const dependencySections = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
 
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 export function validateWorkspaces(workspaces) {
   const byName = new Map();
   for (const workspace of workspaces) {
+    if (!isRecord(workspace) || !isRecord(workspace.manifest)) {
+      throw new Error('工作区清单必须是 JSON 对象');
+    }
     const { group, manifest } = workspace;
     if (group !== 'apps' && group !== 'packages') throw new Error(`未知工作区层级: ${group}`);
-    if (!manifest.name?.startsWith('@demo/') || byName.has(manifest.name)) {
-      throw new Error(`包名无效或重复: ${manifest.name}`);
+    if (typeof manifest.name !== 'string' || !manifest.name.startsWith('@demo/') || byName.has(manifest.name)) {
+      throw new Error(`包名无效或重复: ${String(manifest.name)}`);
     }
     if (manifest.private !== true) throw new Error(`教学包必须 private: ${manifest.name}`);
-    if (!manifest.scripts?.build || !manifest.scripts?.typecheck) {
-      throw new Error(`缺少 build/typecheck: ${manifest.name}`);
+    if (!isRecord(manifest.scripts)
+      || typeof manifest.scripts.build !== 'string'
+      || !manifest.scripts.build.trim()
+      || typeof manifest.scripts.typecheck !== 'string'
+      || !manifest.scripts.typecheck.trim()) {
+      throw new Error(`缺少有效的 build/typecheck 脚本: ${manifest.name}`);
     }
     byName.set(manifest.name, workspace);
   }
@@ -23,7 +34,15 @@ export function validateWorkspaces(workspaces) {
   for (const { manifest } of workspaces) {
     const edges = new Set();
     for (const section of dependencySections) {
-      for (const [name, version] of Object.entries(manifest[section] ?? {})) {
+      const declarations = manifest[section];
+      if (declarations === undefined) continue;
+      if (!isRecord(declarations)) {
+        throw new Error(`依赖声明无效: ${manifest.name}.${section} 必须是对象`);
+      }
+      for (const [name, version] of Object.entries(declarations)) {
+        if (typeof version !== 'string') {
+          throw new Error(`依赖版本无效: ${manifest.name} -> ${name} (${section})`);
+        }
         if (!name.startsWith('@demo/') && !version.startsWith('workspace:')) continue;
         const target = byName.get(name);
         if (!target || version !== 'workspace:*') throw new Error(`工作区依赖无效: ${manifest.name} -> ${name}`);

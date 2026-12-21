@@ -33,7 +33,7 @@ export async function checkSourceImports(workspaces, graph) {
     const dependencies = graph.get(manifest.name);
     const entries = await readdir(sourceRoot, { recursive: true, withFileTypes: true });
     for (const entry of entries) {
-      if (!entry.isFile() || !entry.name.endsWith('.ts')) continue;
+      if (!entry.isFile() || !/\.tsx?$/u.test(entry.name)) continue;
       const file = join(entry.parentPath, entry.name);
       validateSourceImports(await readFile(file, 'utf8'), file, sourceRoot, dependencies);
     }

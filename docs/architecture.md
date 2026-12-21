@@ -38,7 +38,7 @@ pnpm-workspace.yaml 只发现 `apps/*` 和 `packages/*`。内部依赖写成 `wo
 
 根测试工程本身也是消费方，因此在根 devDependencies 中声明三个本地包。这些包不存在于公共 npm 注册表，也不需要发布。
 
-`pnpm run check:workspace` 先验证各包 `package.json` 中的依赖图，再扫描各包 `src/**/*.ts` 中可静态识别的导入。普通导入、类型导入、重新导出和字符串字面量动态导入都经过同一套检查。
+`pnpm run check:workspace` 先验证各包 `package.json` 中的依赖图，再递归扫描各包 `src` 下的 `.ts` 和 `.tsx` 文件中的可静态识别导入。普通导入、类型导入、重新导出和字符串字面量动态导入都经过同一套检查，避免未来新增 React 页面后绕过包边界约束。
 
 | 写法 | 约束 |
 | --- | --- |
